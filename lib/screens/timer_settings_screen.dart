@@ -47,6 +47,12 @@ class _TimerSettingsScreenState extends State<TimerSettingsScreen> {
     });
   }
 
+  bool _canSave() {
+    final workoutProvider = context.read<WorkoutProvider>();
+    final isExisting = !_workout.id.startsWith('default_');
+    return isExisting || workoutProvider.canSaveMore;
+  }
+
   String _formatTime(int seconds) {
     final m = seconds ~/ 60;
     final s = seconds % 60;
@@ -110,11 +116,13 @@ class _TimerSettingsScreenState extends State<TimerSettingsScreen> {
           Padding(
             padding: const EdgeInsets.only(right: 16),
             child: NeumorphicButton(
-              onPressed: () {
-                Navigator.of(context).popUntil((route) => route.isFirst);
-              },
+              onPressed: _canSave() ? _save : null,
               size: 40,
-              child: const Icon(Icons.home_outlined, color: AppTheme.textPrimary, size: 20),
+              child: Icon(
+                Icons.save, 
+                color: _canSave() ? AppTheme.textPrimary : AppTheme.textSecondary.withValues(alpha: 0.5), 
+                size: 20,
+              ),
             ),
           ),
         ],
@@ -122,62 +130,65 @@ class _TimerSettingsScreenState extends State<TimerSettingsScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          // Name input
-          if (canSave)
-            NeumorphicContainer(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-              isPressed: true,
-              child: TextField(
-                controller: _nameController,
-                maxLength: 30,
-                style: const TextStyle(color: AppTheme.textPrimary),
-                decoration: InputDecoration(
-                  counterText: '', // Hide character counter
-                  labelText: 'Timer Name',
-                  labelStyle: const TextStyle(color: AppTheme.textSecondary),
-                  hintText: widget.timerType.displayName,
-                  hintStyle: TextStyle(color: AppTheme.textSecondary.withValues(alpha: 0.5)),
-                  border: InputBorder.none,
-                  suffixIcon: _nameController.text.isNotEmpty
-                      ? IconButton(
-                          icon: const Icon(Icons.clear, color: AppTheme.textSecondary, size: 20),
-                          onPressed: () {
-                            _nameController.clear();
-                            setState(() {});
-                          },
-                        )
-                      : null,
-                ),
-                onChanged: (value) {
-                  setState(() {});
-                  _updateWorkout((w) => w.copyWith(name: value));
-                },
-              ),
-            )
-          else
-            NeumorphicContainer(
-              padding: const EdgeInsets.all(16),
-              isPressed: true,
-              child: const Center(
-                child: Text(
-                  'Maximum timers saved',
-                  style: TextStyle(
-                    color: AppTheme.textSecondary,
-                    fontSize: 16,
+          // Header row: Name input DIV + gap + Total DIV
+          Row(
+            children: [
+              // Name input - separate container
+              Expanded(
+                child: NeumorphicContainer(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                  isPressed: true,
+                  child: TextField(
+                    controller: _nameController,
+                    maxLength: 30,
+                    style: const TextStyle(color: AppTheme.textPrimary),
+                    decoration: InputDecoration(
+                      counterText: '',
+                      labelText: 'Timer Name',
+                      labelStyle: const TextStyle(color: AppTheme.textSecondary),
+                      hintText: widget.timerType.displayName,
+                      hintStyle: TextStyle(color: AppTheme.textSecondary.withValues(alpha: 0.5)),
+                      border: InputBorder.none,
+                    ),
+                    onChanged: (value) {
+                      setState(() {});
+                      _updateWorkout((w) => w.copyWith(name: value));
+                    },
                   ),
                 ),
               ),
-            ),
+              const SizedBox(width: 12), // gap
+              // Total - separate container
+              NeumorphicContainer(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    const Text(
+                      'Total',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: AppTheme.textSecondary,
+                      ),
+                    ),
+                    Text(
+                      _workout.formattedTotalDuration,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: AppTheme.colorWork,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
           
           const SizedBox(height: 24),
           
           // Settings based on timer type
           ..._buildSettingsForType(),
-          
-          const SizedBox(height: 24),
-          
-          // Summary
-          _buildSummary(),
           
           const SizedBox(height: 24),
           
@@ -196,7 +207,7 @@ class _TimerSettingsScreenState extends State<TimerSettingsScreen> {
                 ),
                 SizedBox(width: 8),
                 Text(
-                  'Use Timer',
+                  'Play',
                   style: TextStyle(
                     color: AppTheme.colorWork,
                     fontWeight: FontWeight.w600,
@@ -449,33 +460,6 @@ class _TimerSettingsScreenState extends State<TimerSettingsScreen> {
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildSummary() {
-    return NeumorphicContainer(
-      padding: const EdgeInsets.all(16),
-      isPressed: true,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Text(
-            'Total: ',
-            style: TextStyle(
-              fontSize: 16,
-              color: AppTheme.textSecondary,
-            ),
-          ),
-          Text(
-            _workout.formattedTotalDuration,
-            style: const TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-              color: AppTheme.colorWork,
-            ),
-          ),
-        ],
       ),
     );
   }

@@ -19,7 +19,7 @@ class SettingsScreen extends StatelessWidget {
               centerTitle: true,
               actions: [
                 IconButton(
-                  icon: const Icon(Icons.home_outlined),
+                  icon: const Icon(Icons.timer_outlined),
                   onPressed: () {
                     Navigator.of(context).popUntil((route) => route.isFirst);
                   },

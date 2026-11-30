@@ -31,7 +31,7 @@ class ContactScreen extends StatelessWidget {
         centerTitle: true,
         actions: [
           IconButton(
-            icon: const Icon(Icons.home_outlined),
+            icon: const Icon(Icons.timer_outlined),
             onPressed: () => _goHome(context),
             tooltip: 'Go to Home',
           ),
