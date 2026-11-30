@@ -122,13 +122,13 @@ class _TimersTab extends StatelessWidget {
                   _buildTimerCard(
                     context,
                     type: TimerType.tabata,
-                    workout: Workout.tabata(),
+                    provider: provider,
                   ),
                   const SizedBox(height: 16),
                   _buildTimerCard(
                     context,
                     type: TimerType.rounds,
-                    workout: Workout.rounds(),
+                    provider: provider,
                   ),
                   
                   const SizedBox(height: 24),
@@ -173,7 +173,7 @@ class _TimersTab extends StatelessWidget {
   Widget _buildTimerCard(
     BuildContext context, {
     required TimerType type,
-    required Workout workout,
+    required WorkoutProvider provider,
   }) {
     IconData icon;
     switch (type) {
@@ -194,7 +194,7 @@ class _TimersTab extends StatelessWidget {
           MaterialPageRoute(
             builder: (context) => TimerDetailScreen(
               timerType: type,
-              workout: workout,
+              workout: provider.getWorkoutForType(type),
             ),
           ),
         );

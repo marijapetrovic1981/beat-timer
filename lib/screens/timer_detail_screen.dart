@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../models/workout.dart';
 import '../models/timer_type.dart';
+import '../providers/workout_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/neumorphic_container.dart';
 import 'timer_screen.dart';
@@ -44,6 +46,10 @@ class _TimerDetailScreenState extends State<TimerDetailScreen> {
       setState(() {
         _workout = result;
       });
+      // Save as last edited workout
+      if (mounted) {
+        context.read<WorkoutProvider>().setLastEditedWorkout(result);
+      }
     }
   }
 
